@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Manhattan Sandbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M4 21V9l5-3v15M9 21V4l6-2v19M15 21V8l5 2v11%27 fill=%27none%27 stroke=%27%235fd4ff%27 stroke-width=%272%27/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="loading"><div class="ld-inner"><div class="ld-title">Manhattan Sandbox</div><div class="ld-bar"><i id="ld-fill"></i></div><div id="ld-text">Generating materials…</div></div></div>
+
+<header id="topbar" class="glass">
+  <div class="brand"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 21V9l5-3v15M9 21V4l6-2v19M15 21V8l5 2v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Manhattan Sandbox</div>
+  <div id="stats">—</div>
+</header>
+
+<nav id="toolbar" class="glass"></nav>
+
+<aside id="side">
+  <section id="props" class="glass"></section>
+  <section id="settings" class="glass">
+    <button id="settings-toggle" class="sec-head">World &amp; view <span>▾</span></button>
+    <div class="sec-body">
+      <div class="row"><span>Snapping <kbd>G</kbd></span><b id="snap-state">on</b></div>
+      <label class="row"><span>Quality</span><select id="quality"></select></label>
+      <label class="row"><span>Time</span><input id="tod" type="range" min="6.6" max="19.4" step="0.05" value="10.5"><b id="tod-val"></b></label>
+      <div class="row col"><span>Fly to</span><div id="locations" class="chips"></div></div>
+      <div class="btns">
+        <button id="btn-undo" title="Undo (⌘Z)">Undo</button>
+        <button id="btn-redo" title="Redo (⇧⌘Z)">Redo</button>
+        <button id="btn-export">Export</button>
+        <button id="btn-import">Import</button>
+        <button id="btn-new" class="danger">New map</button>
+        <button id="btn-help">Help</button>
+      </div>
+      <input id="file-import" type="file" accept="application/json" hidden />
+    </div>
+  </section>
+</aside>
+
+<div id="palette" class="glass"></div>
+<div id="compass" class="glass" title="North"><svg viewBox="0 0 40 40"><g id="needle"><path d="M20 5l5 15h-10z" fill="#ff6a5a"/><path d="M20 35l5-15h-10z" fill="#d9dee5"/></g><text x="20" y="4.5" text-anchor="middle">N</text></svg></div>
+<div id="labels"></div>
+<div id="ghost-label"></div>
+<div id="attribution">Streets &amp; parks © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+<div id="hud" class="glass"></div>
+<div id="toasts"></div>
+
+<div id="help" class="glass">
+  <h2>Controls</h2>
+  <div class="help-grid">
+    <div><h4>Mouse</h4>
+      <table class="keys-t">
+        <tr><td>Move</td><td>Point &amp; hover (highlights pieces) — the cursor is always free</td></tr>
+        <tr><td>Click</td><td>Select, or place with a build tool</td></tr>
+        <tr><td>Right-drag</td><td>Orbit / look around (optional)</td></tr>
+        <tr><td>Right-click</td><td>Cancel / back to Select</td></tr>
+        <tr><td>Scroll</td><td>Zoom — street level ↔ city map</td></tr>
+        <tr><td>Middle-drag</td><td>Pan</td></tr>
+      </table>
+    </div>
+    <div><h4>Keyboard</h4>
+      <table class="keys-t">
+        <tr><td><kbd>W A S D</kbd></td><td>Move (<kbd>Shift</kbd> faster)</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> (or <kbd>Q</kbd> <kbd>E</kbd>)</td><td>Turn left / right</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Tilt the view up / down</td></tr>
+        <tr><td><kbd>Space</kbd> / <kbd>C</kbd></td><td>Fly up / down (walking: Space jumps)</td></tr>
+        <tr><td><kbd>1</kbd>–<kbd>8</kbd> · <kbd>V</kbd> · <kbd>X</kbd></td><td>Build tools · Select · Demolish</td></tr>
+        <tr><td><kbd>R</kbd> · <kbd>[</kbd> <kbd>]</kbd> · <kbd>G</kbd></td><td>Rotate · height · edge snapping</td></tr>
+        <tr><td><kbd>⌫</kbd> · <kbd>⌘D</kbd> · <kbd>⌘Z</kbd></td><td>Delete · duplicate · undo</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Back to Select / deselect</td></tr>
+      </table>
+    </div>
+    <div><h4>Walking</h4>
+      <p><kbd>F</kbd> (or zoom all the way in) to walk; <kbd>F</kbd> or scroll out to fly again.</p>
+      <p><kbd>WASD</kbd> walk, <kbd>←</kbd> <kbd>→</kbd> or <kbd>Q</kbd> <kbd>E</kbd> turn, <kbd>↑</kbd> <kbd>↓</kbd> look up/down, or right-drag to look with the mouse. <kbd>Shift</kbd> run, <kbd>Space</kbd> jump. The cursor stays free — click to build or select wherever it points.</p>
+    </div>
+    <div><h4>Building</h4>
+      <p>Pick a tool and a material, then click. Point at a top face to stack, a side face to butt up against it.</p>
+      <p>Everything needs support: big overhangs and thin towers collapse. Your city autosaves in this browser.</p>
+    </div>
+  </div>
+  <button id="help-close">Start building</button>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
